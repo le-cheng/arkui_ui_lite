@@ -3,6 +3,7 @@
 # 遇到错误立刻终止
 set -e
 
+# mingw32-make clean
 qmake simulator.pro
 
 mingw32-make.exe -j$(nproc) #2>/dev/null

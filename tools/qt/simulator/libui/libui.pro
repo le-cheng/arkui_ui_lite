@@ -62,6 +62,10 @@ SOURCES += \
     ../../../../frameworks/animator/animator_manager.cpp \
     ../../../../frameworks/animator/easing_equation.cpp \
     ../../../../frameworks/animator/interpolation.cpp \
+    ../../../../frameworks/animator/animator_event_callback.cpp \
+    ../../../../frameworks/animator/property_animator.cpp \
+    ../../../../frameworks/animator/view_property_animator.cpp \
+    ../../../../frameworks/animator/animation_group.cpp \
     ../../../../frameworks/common/graphic_startup.cpp \
     ../../../../frameworks/common/image_decode_ability.cpp \
     ../../../../frameworks/common/image.cpp \

@@ -1,0 +1,28 @@
+{
+    "configurations": [
+        {
+            "name": "Win32",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "E:/OpenHarmony-v6.0-Beta1/OpenHarmony-v6.0/foundation/graphic/graphic_utils_lite/interfaces/kits",
+                "E:/OpenHarmony-v6.0-Beta1/OpenHarmony-v6.0/foundation/graphic/graphic_utils_lite/interfaces/innerkits",
+                "${workspaceFolder}/interfaces/kits",
+                "E:/OpenHarmony-v6.0-Beta1/OpenHarmony-v6.0/foundation/graphic/graphic_utils_lite/interfaces/innerkits",
+                "E:/OpenHarmony-v6.0-Beta1/OpenHarmony-v6.0/foundation/arkui/ui_lite/interfaces/kits",
+                "E:/OpenHarmony-v6.0-Beta1/OpenHarmony-v6.0/foundation/arkui/ui_lite/interfaces/innerkits",
+                "E:/OpenHarmony-v6.0-Beta1/OpenHarmony-v6.0/third_party/bounds_checking_function",
+                "E:/OpenHarmony-v6.0-Beta1/OpenHarmony-v6.0/third_party/bounds_checking_function/include"
+            ],
+            "defines": [
+                "_DEBUG",
+                "UNICODE",
+                "_UNICODE"
+            ],
+            "compilerPath": "C:\\Qt2\\Tools\\mingw1310_64\\bin\\gcc.exe",
+            "cStandard": "c17",
+            "cppStandard": "gnu++17",
+            "intelliSenseMode": "windows-gcc-x64"
+        }
+    ],
+    "version": 4
+}

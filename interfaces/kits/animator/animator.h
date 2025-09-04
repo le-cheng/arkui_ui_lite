@@ -35,6 +35,8 @@
 #ifndef GRAPHIC_LITE_ANIMATOR_H
 #define GRAPHIC_LITE_ANIMATOR_H
 
+#include "animator/easing_equation.h"
+#include "animator/animator_event_callback.h"
 #include "components/ui_view.h"
 
 namespace OHOS {
@@ -130,7 +132,7 @@ public:
      * @version 1.0
      */
     Animator(AnimatorCallback* callback, UIView* view, uint32_t time, bool repeat)
-        : callback_(callback), view_(view), state_(STOP), period_(time), repeat_(repeat), runTime_(0), lastRunTime_(0)
+        : callback_(callback), view_(view), state_(STOP), period_(time), repeat_(repeat), runTime_(0), lastRunTime_(0), repeatCount_(0)
     {
     }
 
@@ -270,6 +272,74 @@ public:
     }
 
     void Run();
+    
+    /**
+     * @brief 添加事件回调
+     *
+     * @param callback 事件回调对象
+     * @return 是否添加成功
+     * @since 1.0
+     * @version 1.0
+     */
+    bool AddEventCallback(AnimatorEventCallback* callback)
+    {
+        return eventCallbacks_.AddCallback(callback);
+    }
+    
+    /**
+     * @brief 移除事件回调
+     *
+     * @param callback 事件回调对象
+     * @return 是否移除成功
+     * @since 1.0
+     * @version 1.0
+     */
+    bool RemoveEventCallback(AnimatorEventCallback* callback)
+    {
+        return eventCallbacks_.RemoveCallback(callback);
+    }
+    
+    /**
+     * @brief 清空所有事件回调
+     *
+     * @since 1.0
+     * @version 1.0
+     */
+    void ClearEventCallbacks()
+    {
+        eventCallbacks_.ClearCallbacks();
+    }
+    
+    /**
+     * @brief 获取当前重复次数
+     *
+     * @return 重复次数
+     * @since 1.0
+     * @version 1.0
+     */
+    uint32_t GetRepeatCount() const
+    {
+        return repeatCount_;
+    }
+    
+    /**
+     * @brief 创建当前动画状态信息
+     *
+     * @return 动画状态信息
+     * @since 1.0
+     * @version 1.0
+     */
+    AnimatorState CreateAnimatorState() const
+    {
+        float progress = 0.0f;
+        if (period_ > 0) {
+            progress = static_cast<float>(runTime_) / static_cast<float>(period_);
+            if (progress > 1.0f) {
+                progress = 1.0f;
+            }
+        }
+        return AnimatorState(state_, runTime_, period_, progress, repeat_, repeatCount_);
+    }
 
 protected:
     AnimatorCallback* callback_;
@@ -279,6 +349,8 @@ protected:
     bool repeat_;
     uint32_t runTime_;
     uint32_t lastRunTime_;
+    uint32_t repeatCount_;                          // 重复次数计数器
+    AnimatorEventCallbackManager eventCallbacks_;  // 事件回调管理器
 };
 } // namespace OHOS
 #endif

@@ -78,6 +78,8 @@
 #include "test_video/ui_test_video.h"
 #endif
 #include "test_spannable_string/ui_test_spannable_string.h"
+#include "test_animator/ui_test_property_animator.h"
+#include "test_animator/ui_test_animator_event_callback.h"
 
 namespace OHOS {
 List<TestCaseInfo> UITestGroup::testCaseList_;
@@ -89,6 +91,8 @@ void UITestGroup::AddTestCase(TestCaseInfo testCaseInfo)
 
 void UITestGroup::SetUpTestCase()
 {
+    testCaseList_.PushBack(TestCaseInfo { "Property_Animator", new UITestPropertyAnimator() });
+    testCaseList_.PushBack(TestCaseInfo { "AnimatorEvent", new UITestAnimatorEventCallback() });
     testCaseList_.PushBack(TestCaseInfo { "SpannableString", new UITestSpannableString() });
     testCaseList_.PushBack(TestCaseInfo { "View zIndex", new UITestViewZIndex() });
     testCaseList_.PushBack(TestCaseInfo { "EditText", new UITestEditText() });
