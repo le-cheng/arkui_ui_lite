@@ -4,6 +4,10 @@ TEMPLATE = lib
 
 CONFIG += c++11
 
+# 添加编译器标志来忽略所有警告
+QMAKE_CXXFLAGS += -w
+QMAKE_CFLAGS += -w
+
 # The following define makes your compiler emit warnings if you use
 # any Qt feature that has been marked deprecated (the exact warnings
 # depend on your compiler). Please consult the documentation of the
@@ -31,7 +35,7 @@ DEFINES += QT_DEPRECATED_WARNINGS \
     "GRAPHIC_ENABLE_DRAW_IMAGE_FLAG=1" \
     "GRAPHIC_ENABLE_DRAW_TEXT_FLAG=1" \
     "ENABLE_CANVAS_EXTEND=1" \
-    "DEFAULT_ANIMATION=1" 
+    "DEFAULT_ANIMATION=1"
 
 
 DEFINES += QT_COMPILER
@@ -62,10 +66,12 @@ SOURCES += \
     ../../../../frameworks/animator/animator_manager.cpp \
     ../../../../frameworks/animator/easing_equation.cpp \
     ../../../../frameworks/animator/interpolation.cpp \
-    ../../../../frameworks/animator/animator_event_callback.cpp \
+    ../../../../frameworks/animator/interpolator.cpp \
     ../../../../frameworks/animator/property_animator.cpp \
-    ../../../../frameworks/animator/view_property_animator.cpp \
+    ../../../../frameworks/animator/animation_json_parser.cpp \
+    ../../../../frameworks/animator/animation_config.cpp \
     ../../../../frameworks/animator/animation_group.cpp \
+    ../../../../frameworks/animator/animation_factory.cpp \
     ../../../../frameworks/common/graphic_startup.cpp \
     ../../../../frameworks/common/image_decode_ability.cpp \
     ../../../../frameworks/common/image.cpp \
@@ -266,6 +272,12 @@ HEADERS += \
     ../../../../interfaces/kits/animator/animator.h \
     ../../../../interfaces/kits/animator/easing_equation.h \
     ../../../../interfaces/kits/animator/interpolation.h \
+    ../../../../interfaces/kits/animator/interpolator.h \
+    ../../../../interfaces/kits/animator/property_animator.h \
+    ../../../../interfaces/kits/animator/animation_config.h \
+    ../../../../interfaces/kits/animator/animation_json_parser.h \
+    ../../../../interfaces/kits/animator/animation_group.h \
+    ../../../../interfaces/kits/animator/animation_factory.h \
     ../../../../interfaces/kits/common/image.h \
     ../../../../interfaces/kits/common/screen.h \
     ../../../../interfaces/kits/common/task.h \

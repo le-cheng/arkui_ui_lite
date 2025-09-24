@@ -29,16 +29,17 @@ void AnimationGroup::AddAnimation(Animator* animator)
     if (animator == nullptr) {
         return;
     }
-    
+
     // 检查是否已存在
     ListNode<Animator*>* node = animators_.Begin();
-    while (node != animators_.End()) {
+    while (node != nullptr && node != animators_.End()) {
+
         if (node->data_ == animator) {
             return; // 已存在，不重复添加
         }
         node = node->next_;
     }
-    
+
     animators_.PushBack(animator);
     UpdateDuration();
 }
@@ -48,9 +49,10 @@ void AnimationGroup::RemoveAnimation(Animator* animator)
     if (animator == nullptr) {
         return;
     }
-    
+
     ListNode<Animator*>* node = animators_.Begin();
-    while (node != animators_.End()) {
+    while (node != nullptr && node != animators_.End()) {
+
         if (node->data_ == animator) {
             animators_.Remove(node);
             UpdateDuration();
@@ -70,7 +72,8 @@ uint32_t AnimationGroup::GetAnimationCount() const
 {
     uint32_t count = 0;
     ListNode<Animator*>* node = animators_.Begin();
-    while (node != animators_.End()) {
+    while (node != nullptr && node != animators_.End()) {
+
         count++;
         node = node->next_;
     }
@@ -116,7 +119,8 @@ void AnimationGroup::Resume()
 void AnimationGroup::StopAllChildren()
 {
     ListNode<Animator*>* node = animators_.Begin();
-    while (node != animators_.End()) {
+    while (node != nullptr && node != animators_.End()) {
+
         if (node->data_ != nullptr) {
             node->data_->Stop();
         }
@@ -127,7 +131,8 @@ void AnimationGroup::StopAllChildren()
 void AnimationGroup::PauseAllChildren()
 {
     ListNode<Animator*>* node = animators_.Begin();
-    while (node != animators_.End()) {
+    while (node != nullptr && node != animators_.End()) {
+
         if (node->data_ != nullptr && node->data_->GetState() == Animator::START) {
             node->data_->Pause();
         }
@@ -138,7 +143,8 @@ void AnimationGroup::PauseAllChildren()
 void AnimationGroup::ResumeAllChildren()
 {
     ListNode<Animator*>* node = animators_.Begin();
-    while (node != animators_.End()) {
+    while (node != nullptr && node != animators_.End()) {
+
         if (node->data_ != nullptr && node->data_->GetState() == Animator::PAUSE) {
             node->data_->Resume();
         }
@@ -166,10 +172,10 @@ void ParallelAnimationGroup::Callback(UIView* view)
     if (!isStarted_) {
         return;
     }
-    
+
     bool allFinished = true;
     ListNode<Animator*>* node = animators_.Begin();
-    while (node != animators_.End()) {
+    while (node != nullptr && node != animators_.End()) {
         Animator* animator = node->data_;
         if (animator != nullptr) {
             if (animator->GetState() == Animator::STOP) {
@@ -183,7 +189,7 @@ void ParallelAnimationGroup::Callback(UIView* view)
         }
         node = node->next_;
     }
-    
+
     // 如果所有动画都结束了，停止组合动画
     if (allFinished) {
         Stop();
@@ -193,10 +199,10 @@ void ParallelAnimationGroup::Callback(UIView* view)
 void ParallelAnimationGroup::Start()
 {
     AnimationGroup::Start();
-    
     // 同时启动所有子动画
     ListNode<Animator*>* node = animators_.Begin();
-    while (node != animators_.End()) {
+    while (node != nullptr && node != animators_.End()) {
+
         if (node->data_ != nullptr) {
             NotifyChildStart(node->data_);
             node->data_->Start();
@@ -209,7 +215,8 @@ void ParallelAnimationGroup::UpdateDuration()
 {
     uint32_t maxDuration = 0;
     ListNode<Animator*>* node = animators_.Begin();
-    while (node != animators_.End()) {
+    while (node != nullptr && node != animators_.End()) {
+
         if (node->data_ != nullptr) {
             uint32_t duration = node->data_->GetTime();
             if (duration > maxDuration) {
@@ -227,20 +234,20 @@ void SequentialAnimationGroup::Callback(UIView* view)
     if (!isStarted_) {
         return;
     }
-    
+
     Animator* currentAnimator = GetCurrentAnimator();
     if (currentAnimator == nullptr) {
         // 没有更多动画，结束组合动画
         Stop();
         return;
     }
-    
+
     // 检查当前动画状态
     if (currentAnimator->GetState() == Animator::STOP) {
         // 当前动画结束，通知并启动下一个
         NotifyChildEnd(currentAnimator);
         currentIndex_++;
-        
+
         Animator* nextAnimator = GetCurrentAnimator();
         if (nextAnimator != nullptr) {
             NotifyChildStart(nextAnimator);
@@ -256,7 +263,7 @@ void SequentialAnimationGroup::Start()
 {
     AnimationGroup::Start();
     currentIndex_ = 0;
-    
+
     // 启动第一个动画
     Animator* firstAnimator = GetCurrentAnimator();
     if (firstAnimator != nullptr) {
@@ -275,7 +282,8 @@ void SequentialAnimationGroup::UpdateDuration()
 {
     uint32_t totalDuration = 0;
     ListNode<Animator*>* node = animators_.Begin();
-    while (node != animators_.End()) {
+    while (node != nullptr && node != animators_.End()) {
+
         if (node->data_ != nullptr) {
             totalDuration += node->data_->GetTime();
         }
@@ -288,7 +296,8 @@ Animator* SequentialAnimationGroup::GetCurrentAnimator()
 {
     uint32_t index = 0;
     ListNode<Animator*>* node = animators_.Begin();
-    while (node != animators_.End()) {
+    while (node != nullptr && node != animators_.End()) {
+
         if (index == currentIndex_) {
             return node->data_;
         }

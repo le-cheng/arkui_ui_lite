@@ -11,6 +11,7 @@ SUBDIRS += \
     third_party/libpng \
     third_party/freetype \
     third_party/qrcodegen \
+    third_party/cjson/libcjson.pro \
     libui \
     test \
     autotest/auto_test.pro \

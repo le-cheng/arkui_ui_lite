@@ -25,4 +25,4 @@ void InputDevice::ProcessEvent()
         DispatchEvent(data);
     } while (moreToRead);
 }
-}  // namespace OHOS
+} // namespace OHOS

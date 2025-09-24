@@ -17,9 +17,10 @@
 #include "font/ui_font.h"
 #include "gfx_utils/graphic_log.h"
 #include "themes/theme_manager.h"
+#include "dock/global_drag_manager.h"
 
 namespace OHOS {
-class LabelAnimator : public Animator, public AnimatorCallback {
+class LabelAnimator : public Animator, public AnimatorCallback, public GlobalDragListener {
 public:
     LabelAnimator(uint16_t textX, uint16_t labelX, int16_t startPos, UIView* view)
         : Animator(this, view, 0, true),
@@ -32,9 +33,15 @@ public:
           preRunTime_(0),
           decimal_(0)
     {
+        // 注册全局拖拽监听器，优先级设为10
+        GlobalDragManager::GetInstance().RegisterListener(view, this, 10);
     }
 
-    virtual ~LabelAnimator() {}
+    virtual ~LabelAnimator() 
+    {
+        // 注销全局拖拽监听器
+        GlobalDragManager::GetInstance().UnregisterListener(GetView());
+    }
 
     int16_t GetStartPos() const
     {
@@ -99,6 +106,31 @@ public:
     int16_t GetAnimatorSpeed() const
     {
         return speed_;
+    }
+
+    // 实现GlobalDragListener接口
+    bool OnGlobalDragStart(const DragEvent& event) override
+    {
+        // 滑动开始时暂停动画
+        if (IsRunning()) {
+            Pause();
+        }
+        return false; // 不消费事件，继续传递给其他监听器
+    }
+
+    bool OnGlobalDrag(const DragEvent& event) override
+    {
+        // 滑动过程中保持暂停状态
+        return false; // 不消费事件
+    }
+
+    bool OnGlobalDragEnd(const DragEvent& event) override
+    {
+        // 滑动结束时恢复动画
+        if (IsPaused()) {
+            Resume();
+        }
+        return false; // 不消费事件
     }
 
 private:

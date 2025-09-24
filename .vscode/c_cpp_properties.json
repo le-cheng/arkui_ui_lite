@@ -11,7 +11,8 @@
                 "E:/OpenHarmony-v6.0-Beta1/OpenHarmony-v6.0/foundation/arkui/ui_lite/interfaces/kits",
                 "E:/OpenHarmony-v6.0-Beta1/OpenHarmony-v6.0/foundation/arkui/ui_lite/interfaces/innerkits",
                 "E:/OpenHarmony-v6.0-Beta1/OpenHarmony-v6.0/third_party/bounds_checking_function",
-                "E:/OpenHarmony-v6.0-Beta1/OpenHarmony-v6.0/third_party/bounds_checking_function/include"
+                "E:/OpenHarmony-v6.0-Beta1/OpenHarmony-v6.0/third_party/bounds_checking_function/include",
+                "E:/OpenHarmony-v6.0-Beta1/OpenHarmony-v6.0/third_party/cJSON"
             ],
             "defines": [
                 "_DEBUG",

@@ -20,7 +20,7 @@ namespace OHOS {
 void Task::TaskExecute()
 {
     uint32_t elp = HALTick::GetInstance().GetElapseTime(lastRun_);
-    if (elp >= period_) {
+    if (elp >= period_ && PreCallback()) {
         lastRun_ = HALTick::GetInstance().GetTime();
         Callback();
     }

@@ -18,6 +18,7 @@
 #include "components/root_view.h"
 #include "components/ui_tree_manager.h"
 #include "core/render_manager.h"
+#include "dock/global_drag_manager.h"
 #if ENABLE_AOD
 #include "events/aod_callback.h"
 #endif
@@ -196,6 +197,11 @@ void PointerInputDevice::DispatchDragStartEvent()
             }
             // Send Drag Begin Event.
             DragEvent evt(curPos_, lastPos_, dragLen_);
+
+            // 首先分发全局drag开始事件
+            GlobalDragManager::GetInstance().DispatchGlobalDragStart(evt);
+
+            // 然后执行原有的事件分发逻辑
             UIView* parent = draggableView_->GetParent();
             if (!draggableView_->OnDragStartEvent(evt)) {
                 while (parent != nullptr) {
@@ -219,6 +225,11 @@ void PointerInputDevice::DispatchDragEvent()
     }
     if ((dragStep_.x != 0) || (dragStep_.y != 0)) {
         DragEvent evt(curPos_, lastPos_, dragLen_);
+
+        // 首先分发全局drag事件
+        GlobalDragManager::GetInstance().DispatchGlobalDrag(evt);
+
+        // 然后执行原有的事件分发逻辑
         UIView* parent = draggableView_->GetParent();
         if (!draggableView_->OnDragEvent(evt)) {
             while (parent != nullptr) {
@@ -242,6 +253,9 @@ void PointerInputDevice::DispatchDragEndEvent()
         DragEvent evt(curPos_, lastPos_, dragLen_);
         UIView* parent = draggableView_->GetParent();
         evt.SetPreLastPoint(dragLastPos_);
+
+        // 首先分发全局drag结束事件
+        GlobalDragManager::GetInstance().DispatchGlobalDragEnd(evt);
         if (!draggableView_->OnDragEndEvent(evt)) {
             while (parent != nullptr) {
                 DragEvent evtParent(curPos_, lastPos_, dragLen_);

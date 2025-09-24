@@ -108,6 +108,15 @@ public:
     void TaskExecute();
 
     /**
+     * @brief Called before task execution to check if the task should proceed.
+     * @return Returns true if the task should execute, false otherwise.
+     */
+    virtual bool PreCallback()
+    {
+        return true;
+    }
+
+    /**
      * @brief Called when this task is executed.
      */
     virtual void Callback() = 0;

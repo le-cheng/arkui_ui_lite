@@ -37,7 +37,7 @@ void AnimatorManager::Add(Animator* animator)
     }
 
     ListNode<Animator*>* pos = list_.Begin();
-    while (pos != list_.End()) {
+    while (pos != nullptr && pos != list_.End()) {
         if (pos->data_ == animator) {
             return;
         }
@@ -53,7 +53,7 @@ void AnimatorManager::Remove(const Animator* animator)
         return;
     }
     ListNode<Animator*>* pos = list_.Begin();
-    while (pos != list_.End()) {
+    while (pos != nullptr && pos != list_.End()) {
         if (pos->data_ == animator) {
             pos->data_ = nullptr;
             return;
@@ -67,15 +67,17 @@ void AnimatorManager::AnimatorTask()
     ListNode<Animator*>* pos = list_.Begin();
     Animator* animator = nullptr;
 
-    while (pos != list_.End()) {
+    while (pos != nullptr && pos != list_.End()) {
         animator = pos->data_;
         if (animator == nullptr) {
             // clean up animator list
             pos = list_.Remove(pos);
             continue;
         }
-        if (animator->GetState() == Animator::START) {
-            animator->Run();
+        if (animator->GetState() == Animator::START || animator->GetState() == Animator::RUNNING
+            // || animator->GetState() == Animator::DELAY // TODO
+        ) {
+            animator->Update();
         }
         pos = pos->next_;
     }

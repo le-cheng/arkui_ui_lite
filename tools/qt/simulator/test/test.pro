@@ -4,8 +4,9 @@ TEMPLATE = lib
 
 CONFIG += c++11 console
 
-# 添加编译器标志来忽略未使用参数警告
-QMAKE_CXXFLAGS += -Wno-unused-parameter
+QMAKE_CXXFLAGS += -w
+QMAKE_CFLAGS += -w
+
 
 # The following define makes your compiler emit warnings if you use
 # any Qt feature that has been marked deprecated (the exact warnings
@@ -50,8 +51,8 @@ SOURCES += \
     ../../../../test/framework/src/test_ability.cpp \
     ../../../../test/framework/src/ui_test_app.cpp \
     ../../../../test/uitest/test_animator/ui_test_animator.cpp \
-    ../../../../test/uitest/test_animator/ui_test_property_animator.cpp \
-    ../../../../test/uitest/test_animator/ui_test_animator_event_callback.cpp \
+    ../../../../test/uitest/test_property_animator/ui_test_property_animator.cpp \
+    ../../../../test/uitest/test_declarative_animation/ui_test_declarative_animation.cpp \
     ../../../../test/uitest/test_anti_aliasing/ui_test_anti_aliasing.cpp \
     ../../../../test/uitest/test_arc_label/ui_test_arc_label.cpp \
     ../../../../test/uitest/test_border_margin_padding/ui_test_border_margin_padding.cpp \
@@ -110,8 +111,8 @@ HEADERS += \
     ../../../../test/framework/include/ui_test.h \
     ../../../../test/framework/include/ui_test_group.h \
     ../../../../test/uitest/test_animator/ui_test_animator.h \
-    ../../../../test/uitest/test_animator/ui_test_property_animator.h \
-    ../../../../test/uitest/test_animator/ui_test_animator_event_callback.h \
+    ../../../../test/uitest/test_property_animator/ui_test_property_animator.h \
+    ../../../../test/uitest/test_declarative_animation/ui_test_declarative_animation.h \
     ../../../../test/uitest/test_anti_aliasing/ui_test_anti_aliasing.h \
     ../../../../test/uitest/test_arc_label/ui_test_arc_label.h \
     ../../../../test/uitest/test_button/ui_test_button.h \

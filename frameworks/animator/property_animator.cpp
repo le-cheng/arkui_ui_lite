@@ -14,154 +14,172 @@
  */
 
 #include "animator/property_animator.h"
-#include "animator/animator_manager.h"
+
+#include "gfx_utils/graphic_math.h"
+#include <cstdio>
+#include <type_traits>
 
 namespace OHOS {
-
-// IntEvaluator实现
-int16_t IntEvaluator::Evaluate(int16_t startValue, int16_t endValue, float fraction)
+AnimatableProperty::AnimatableProperty(UIView* view, AnimationProperty property)
+    : targetView_(view), property_(property)
 {
-    return static_cast<int16_t>(startValue + (endValue - startValue) * fraction);
+    if (targetView_ == nullptr) {
+        GRAPHIC_LOGE("AnimatableProperty: target view is null");
+    }
 }
 
-// FloatEvaluator实现
-float FloatEvaluator::Evaluate(float startValue, float endValue, float fraction)
+float AnimatableProperty::getValue() const
 {
-    return startValue + (endValue - startValue) * fraction;
+    if (!isValid()) {
+        GRAPHIC_LOGE("AnimatableProperty::getValue: invalid target view");
+        return 0.0f;
+    }
+
+    switch (property_) {
+        case AnimationProperty::TRANSLATE_X:
+            return static_cast<float>(targetView_->GetX());
+
+        case AnimationProperty::TRANSLATE_Y:
+            return static_cast<float>(targetView_->GetY());
+
+        case AnimationProperty::WIDTH:
+            return static_cast<float>(targetView_->GetWidth());
+
+        case AnimationProperty::HEIGHT:
+            return static_cast<float>(targetView_->GetHeight());
+
+        case AnimationProperty::OPACITY:
+            // UIView的透明度范围是0-255，转换为0.0-1.0
+            return static_cast<float>(targetView_->GetOpaScale()) / 255.0f;
+
+        case AnimationProperty::SCALE_X:
+        case AnimationProperty::SCALE_Y:
+            // UIView没有直接的缩放属性，暂时返回1.0（无缩放）
+            GRAPHIC_LOGW("AnimatableProperty: SCALE properties not supported yet");
+            return 1.0f;
+
+        default:
+            GRAPHIC_LOGE("AnimatableProperty::getValue: unknown property type");
+            return 0.0f;
+    }
 }
 
-// PropertyAnimatorCallback实现
-void PropertyAnimatorCallback::OnAnimatorStart(UIView* view, const AnimatorState& state)
+void AnimatableProperty::setValue(float value)
 {
-    OnStart(view); // 调用兼容接口
-}
-
-void PropertyAnimatorCallback::OnAnimatorUpdate(UIView* view, const AnimatorState& state)
-{
-    OnUpdate(view, state.progress); // 调用兼容接口
-}
-
-void PropertyAnimatorCallback::OnAnimatorEnd(UIView* view, const AnimatorState& state)
-{
-    OnEnd(view); // 调用兼容接口
-}
-
-// PropertyAnimator模板类实现
-template<typename T>
-PropertyAnimator<T>::~PropertyAnimator()
-{
-    // 注意：不删除setter_和evaluator_，由外部管理
-}
-
-template<typename T>
-void PropertyAnimator<T>::SetEasingFunction(EasingFunc easingFunc)
-{
-    easingFunc_ = easingFunc;
-}
-
-template<typename T>
-void PropertyAnimator<T>::SetPropertyAnimatorCallback(PropertyAnimatorCallback* callback)
-{
-    callback_ = callback;
-}
-
-template<typename T>
-void PropertyAnimator<T>::SetStartValue(T startValue)
-{
-    startValue_ = startValue;
-}
-
-template<typename T>
-void PropertyAnimator<T>::SetEndValue(T endValue)
-{
-    endValue_ = endValue;
-}
-
-template<typename T>
-T PropertyAnimator<T>::GetStartValue() const
-{
-    return startValue_;
-}
-
-template<typename T>
-T PropertyAnimator<T>::GetEndValue() const
-{
-    return endValue_;
-}
-
-template<typename T>
-void PropertyAnimator<T>::Callback(UIView* view)
-{
-    if (target_ == nullptr || setter_ == nullptr || evaluator_ == nullptr) {
+    if (!isValid()) {
+        GRAPHIC_LOGE("AnimatableProperty::setValue: invalid target view");
         return;
     }
-    
-    // 计算动画进度
-    float fraction = 0.0f;
-    if (GetTime() > 0) {
-        fraction = static_cast<float>(GetRunTime()) / static_cast<float>(GetTime());
-        if (fraction > 1.0f) {
-            fraction = 1.0f;
-        }
+
+    switch (property_) {
+        case AnimationProperty::TRANSLATE_X:
+            targetView_->SetX(static_cast<int16_t>(value));
+            break;
+
+        case AnimationProperty::TRANSLATE_Y:
+            targetView_->SetY(static_cast<int16_t>(value));
+            break;
+
+        case AnimationProperty::WIDTH:
+            if (value >= 0) {
+                targetView_->SetWidth(static_cast<int16_t>(value));
+            } else {
+                GRAPHIC_LOGW("AnimatableProperty::setValue: width cannot be negative");
+            }
+            break;
+
+        case AnimationProperty::HEIGHT:
+            if (value >= 0) {
+                targetView_->SetHeight(static_cast<int16_t>(value));
+            } else {
+                GRAPHIC_LOGW("AnimatableProperty::setValue: height cannot be negative");
+            }
+            break;
+
+        case AnimationProperty::OPACITY:
+            // 将0.0-1.0范围转换为0-255
+            if (value >= 0.0f && value <= 1.0f) {
+                uint8_t opaScale = static_cast<uint8_t>(value * 255.0f);
+                targetView_->SetOpaScale(opaScale);
+            } else {
+                GRAPHIC_LOGW("AnimatableProperty::setValue: opacity must be between 0.0 and 1.0");
+            }
+            break;
+
+        case AnimationProperty::SCALE_X:
+        case AnimationProperty::SCALE_Y:
+            // UIView没有直接的缩放属性，暂时不支持
+            GRAPHIC_LOGW("AnimatableProperty::setValue: SCALE properties not supported yet");
+            break;
+
+        default:
+            GRAPHIC_LOGE("AnimatableProperty::setValue: unknown property type");
+            break;
     }
-    
-    // 应用缓动函数
-    if (easingFunc_ != nullptr) {
-        int16_t easedValue = easingFunc_(0, 1000, GetRunTime(), GetTime());
-        fraction = static_cast<float>(easedValue) / 1000.0f;
-    }
-    
-    // 计算当前属性值
-    T currentValue = evaluator_->Evaluate(startValue_, endValue_, fraction);
-    
-    // 设置属性值
-    setter_->SetProperty(target_, currentValue);
-    
-    // 调用用户回调
-    if (callback_ != nullptr) {
-        callback_->OnUpdate(view, fraction);
-    }
+    // 参数设置成功需要Invalidate();
+    targetView_->Invalidate();
 }
 
-template<typename T>
-void PropertyAnimator<T>::OnStop(UIView& view)
+bool AnimatableProperty::isValid() const
 {
-    // 确保动画结束时设置为最终值
-    if (target_ != nullptr && setter_ != nullptr) {
-        setter_->SetProperty(target_, endValue_);
-    }
-    
-    if (callback_ != nullptr) {
-        callback_->OnEnd(&view);
-    }
+    return targetView_ != nullptr;
 }
 
-template<typename T>
-void PropertyAnimator<T>::Start()
+AnimationProperty AnimatableProperty::getPropertyType() const
 {
-    // 注册属性动画回调到事件回调系统
-    if (callback_ != nullptr) {
-        AddEventCallback(callback_);
-    }
-    
-    Animator::Start();
+    return property_;
 }
 
-template<typename T>
-void PropertyAnimator<T>::Stop()
+UIView* AnimatableProperty::getTargetView() const
 {
-    // 移除属性动画回调
-    if (callback_ != nullptr) {
-        RemoveEventCallback(callback_);
-    }
-    
-    Animator::Stop();
+    return targetView_;
 }
 
-// 显式实例化常用类型
-template class PropertyAnimator<int16_t>;
-template class PropertyAnimator<float>;
-template class PropertyAnimator<uint16_t>;
-template class PropertyAnimator<int32_t>;
+// 析构函数实现
+PropertyAnimator::~PropertyAnimator()
+{
+    // 基类析构函数会自动处理停止逻辑
+}
+
+void PropertyAnimator::Callback(UIView* view)
+{
+    // 使用基类的进度计算，支持反向播放
+    float progress = getProgress();
+
+    // 计算当前值并更新属性
+    float currentValue = interpolateValue(startValue_, endValue_, progress);
+    printf("PropertyAnimator::Callback, progress: %f, currentValue: %f\n", progress, currentValue);
+    if (property_) {
+        property_->setValue(currentValue);
+    }
+}
+
+float PropertyAnimator::getCurrentValue() const
+{
+    if (GetState() == STOP) {
+        return endValue_;
+    }
+    if (GetState() != START) {
+        return startValue_;
+    }
+
+    // 计算当前进度
+    float progress = getProgress();
+
+    // 返回插值结果
+    return interpolateValue(startValue_, endValue_, progress);
+}
+
+// 插值计算实现
+float PropertyAnimator::interpolateValue(const float& start, const float& end, float factor) const
+{
+    factor = MATH_MAX(0.0f, MATH_MIN(1.0f, factor));
+
+    // 线性插值
+    return start + (end - start) * factor;
+}
+
+// PropertyAnimator现在是具体的float类型类，不再需要模板实例化
 
 } // namespace OHOS
+

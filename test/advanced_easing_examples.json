@@ -1,0 +1,211 @@
+{
+  "schema": "animation-config-v1.0",
+  "description": "高级插值器配置示例",
+  "animations": [
+    {
+      "id": "fade_in_cubic",
+      "type": "property",
+      "target": {
+        "property": "opacity",
+        "startValue": 0.0,
+        "endValue": 1.0
+      },
+      "timing": {
+        "duration": 800,
+        "delay": 0,
+        "repeat": false,
+        "repeatCount": 1,
+        "repeatMode": "none"
+      },
+      "easing": {
+        "type": "quad_ease_in",
+        "function": "cubic",
+        "overshoot": 1.0
+      }
+    },
+    {
+      "id": "bounce_scale",
+      "type": "property",
+      "target": {
+        "property": "scale",
+        "startValue": 0.8,
+        "endValue": 1.2
+      },
+      "timing": {
+        "duration": 1200,
+        "delay": 200,
+        "repeat": false,
+        "repeatCount": 1,
+        "repeatMode": "none"
+      },
+      "easing": {
+        "type": "quad_ease_out",
+        "function": "bounce",
+        "overshoot": 1.0
+      }
+    },
+    {
+      "id": "slide_in_back",
+      "type": "property",
+      "target": {
+        "property": "translate_x",
+        "startValue": -100.0,
+        "endValue": 0.0
+      },
+      "timing": {
+        "duration": 1000,
+        "delay": 0,
+        "repeat": false,
+        "repeatCount": 1,
+        "repeatMode": "none"
+      },
+      "easing": {
+        "type": "quad_ease_out",
+        "function": "back",
+        "overshoot": 2.5
+      }
+    },
+    {
+      "id": "smooth_rotation",
+      "type": "property",
+      "target": {
+        "property": "rotation",
+        "startValue": 0.0,
+        "endValue": 360.0
+      },
+      "timing": {
+        "duration": 2000,
+        "delay": 0,
+        "repeat": true,
+        "repeatCount": -1,
+        "repeatMode": "restart"
+      },
+      "easing": {
+        "type": "quad_ease_in_out",
+        "function": "sine",
+        "overshoot": 1.0
+      }
+    },
+    {
+      "id": "elastic_resize",
+      "type": "property",
+      "target": {
+        "property": "width",
+        "startValue": 100.0,
+        "endValue": 200.0
+      },
+      "timing": {
+        "duration": 1500,
+        "delay": 0,
+        "repeat": false,
+        "repeatCount": 1,
+        "repeatMode": "none"
+      },
+      "easing": {
+        "type": "back_ease_out",
+        "function": "",
+        "overshoot": 3.0
+      }
+    },
+    {
+      "id": "custom_bezier_fade",
+      "type": "property",
+      "target": {
+        "property": "opacity",
+        "startValue": 1.0,
+        "endValue": 0.0
+      },
+      "timing": {
+        "duration": 1000,
+        "delay": 0,
+        "repeat": false,
+        "repeatCount": 1,
+        "repeatMode": "none"
+      },
+      "easing": {
+        "type": "bezier_custom",
+        "function": "",
+        "overshoot": 1.0,
+        "controlPoints": [0.25, 0.1, 0.25, 1.0]
+      }
+    },
+    {
+      "id": "complex_transform",
+      "type": "property",
+      "target": {
+        "property": "scale_x",
+        "startValue": 1.0,
+        "endValue": 1.5
+      },
+      "timing": {
+        "duration": 800,
+        "delay": 0,
+        "repeat": true,
+        "repeatCount": 2,
+        "repeatMode": "reverse"
+      },
+      "easing": {
+        "type": "quad_ease_in_out",
+        "function": "circ",
+        "overshoot": 1.0
+      }
+    },
+    {
+      "id": "gentle_slide",
+      "type": "property",
+      "target": {
+        "property": "translate_y",
+        "startValue": 50.0,
+        "endValue": 0.0
+      },
+      "timing": {
+        "duration": 600,
+        "delay": 100,
+        "repeat": false,
+        "repeatCount": 1,
+        "repeatMode": "none"
+      },
+      "easing": {
+        "type": "bezier_custom",
+        "function": "",
+        "overshoot": 1.0,
+        "controlPoints": [0.42, 0.0, 0.58, 1.0]
+      }
+    }
+  ],
+  "animationSets": [
+    {
+      "id": "entrance_sequence",
+      "type": "sequential",
+      "animations": ["fade_in_cubic", "slide_in_back", "bounce_scale"]
+    },
+    {
+      "id": "parallel_effects",
+      "type": "parallel",
+      "animations": ["smooth_rotation", "elastic_resize"]
+    }
+  ],
+  "presets": {
+    "quickFade": {
+      "property": "opacity",
+      "from": 0.0,
+      "to": 1.0,
+      "duration": 300,
+      "easing": "cubic-bezier(0.4, 0.0, 0.2, 1.0)"
+    },
+    "smoothSlide": {
+      "property": "translate_x",
+      "from": -50.0,
+      "to": 0.0,
+      "duration": 500,
+      "easing": "ease-out"
+    },
+    "elasticScale": {
+      "property": "scale",
+      "from": 0.9,
+      "to": 1.1,
+      "duration": 800,
+      "easing": "back-ease-out"
+    }
+  }
+}

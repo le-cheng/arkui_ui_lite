@@ -38,6 +38,8 @@
 #include "animator/easing_equation.h"
 #include "animator/animator_event_callback.h"
 #include "components/ui_view.h"
+#include "Interpolator.h"
+#include "animation_config.h"
 
 namespace OHOS {
 /**
@@ -62,23 +64,17 @@ public:
     virtual void Callback(UIView* view) = 0;
 
     /**
-     * @brief Called when an animator stops. This is a pure virtual function, which needs your inheritance and
-     *        implementation.
-     *
-     * @param view Indicates the <b>UIView</b> instance, which is added from the constructor of
-     *             the <b>Animator</b> class.
-     * @since 1.0
-     * @version 1.0
-     */
-    virtual void OnStop(UIView& view) {}
-
-    /**
      * @brief A default destructor used to delete an <b>AnimatorCallback</b> instance.
      *
      * @since 1.0
      * @version 1.0
      */
     virtual ~AnimatorCallback() {}
+    virtual void OnStart(UIView& view) {}
+    virtual void OnStop(UIView& view) {}
+    virtual void OnUpdate(UIView& view, float progress, const void* value) {}
+    virtual void OnRepeat(UIView& view) {}
+
 };
 
 /**
@@ -107,6 +103,8 @@ public:
         RUNNING
     };
 
+
+
     /**
      * @brief A default constructor used to create an <b>Animator</b> instance.
      *
@@ -114,9 +112,8 @@ public:
      * @version 1.0
      */
     Animator()
-        : callback_(nullptr), view_(nullptr), state_(STOP), period_(0), repeat_(false), runTime_(0), lastRunTime_(0)
-    {
-    }
+        : callback_(nullptr), view_(nullptr), state_(STOP), period_(0), repeat_(false),
+        runTime_(0), lastRunTime_(0), interpolator_(new Interpolator()) {}
 
     /**
      * @brief A constructor used to create an <b>Animator</b> instance.
@@ -132,9 +129,9 @@ public:
      * @version 1.0
      */
     Animator(AnimatorCallback* callback, UIView* view, uint32_t time, bool repeat)
-        : callback_(callback), view_(view), state_(STOP), period_(time), repeat_(repeat), runTime_(0), lastRunTime_(0), repeatCount_(0)
-    {
-    }
+        : callback_(callback), view_(view), state_(STOP), period_(time), repeat_(repeat),
+        runTime_(0), lastRunTime_(0), interpolator_(new Interpolator()) {}
+
 
     /**
      * @brief A destructor used to delete the <b>Animator</b> instance.
@@ -151,7 +148,7 @@ public:
      * @since 1.0
      * @version 1.0
      */
-    void Start();
+    virtual void Start();
 
     /**
      * @brief Stops this animator.
@@ -169,7 +166,7 @@ public:
      * @since 1.0
      * @version 1.0
      */
-    void Pause();
+    virtual void Pause();
 
     /**
      * @brief Resumes this animator from where it was paused.
@@ -178,7 +175,61 @@ public:
      * @since 1.0
      * @version 1.0
      */
-    void Resume();
+    virtual void Resume();
+
+    /**
+     * @brief 设置动画开始前的延迟
+     * @param delay 延迟时间
+     */
+    virtual void setDelay(uint32_t delay)
+    {
+        startDelay_ = delay;
+    }
+
+    /**
+     * @brief 设置重复次数
+     * @param count 重复次数（0表示不重复，-1表示无限重复）
+     */
+    virtual void setRepeatCount(int count)
+    {
+        repeatCount_ = count;
+        repeatCounter_ = 0;
+    }
+
+    /**
+     * @brief 设置重复模式
+     * @param mode 重复模式
+     */
+    virtual void setRepeatMode(OHOS::RepeatMode mode)
+    {
+        repeatMode_ = mode;
+    }
+
+    /**
+     * @brief 检查动画是否正在运行
+     * @return true如果正在运行，否则false
+     */
+    virtual bool isRunning() const
+    {
+        return state_ == START;
+    }
+
+    /**
+     * @brief 检查动画是否已暂停
+     * @return true如果已暂停，否则false
+     */
+    virtual bool isPaused() const
+    {
+        return state_ == PAUSE;
+    }
+
+    /**
+     * @brief 获取动画进度
+     * @return 进度值（0.0-1.0）
+     */
+    virtual float getProgress() const;
+
+
 
     /**
      * @brief Obtains the current state of this animator.
@@ -271,74 +322,101 @@ public:
         return repeat_;
     }
 
-    void Run();
-    
+
+    void Update();
+
     /**
-     * @brief 添加事件回调
+     * @brief Sets the interpolator for this animator.
      *
-     * @param callback 事件回调对象
-     * @return 是否添加成功
+     * @param interpolator Pointer to the interpolator to use. The animator takes ownership.
      * @since 1.0
      * @version 1.0
      */
-    bool AddEventCallback(AnimatorEventCallback* callback)
+    void SetInterpolator(Interpolator* interpolator)
     {
-        return eventCallbacks_.AddCallback(callback);
-    }
-    
-    /**
-     * @brief 移除事件回调
-     *
-     * @param callback 事件回调对象
-     * @return 是否移除成功
-     * @since 1.0
-     * @version 1.0
-     */
-    bool RemoveEventCallback(AnimatorEventCallback* callback)
-    {
-        return eventCallbacks_.RemoveCallback(callback);
-    }
-    
-    /**
-     * @brief 清空所有事件回调
-     *
-     * @since 1.0
-     * @version 1.0
-     */
-    void ClearEventCallbacks()
-    {
-        eventCallbacks_.ClearCallbacks();
-    }
-    
-    /**
-     * @brief 获取当前重复次数
-     *
-     * @return 重复次数
-     * @since 1.0
-     * @version 1.0
-     */
-    uint32_t GetRepeatCount() const
-    {
-        return repeatCount_;
-    }
-    
-    /**
-     * @brief 创建当前动画状态信息
-     *
-     * @return 动画状态信息
-     * @since 1.0
-     * @version 1.0
-     */
-    AnimatorState CreateAnimatorState() const
-    {
-        float progress = 0.0f;
-        if (period_ > 0) {
-            progress = static_cast<float>(runTime_) / static_cast<float>(period_);
-            if (progress > 1.0f) {
-                progress = 1.0f;
-            }
+        if (interpolator_) {
+            delete interpolator_;
         }
-        return AnimatorState(state_, runTime_, period_, progress, repeat_, repeatCount_);
+        interpolator_ = interpolator;
+    }
+
+    /**
+     * @brief Sets the interpolator for this animator using easing type.
+     *
+     * @param easingType The easing type to use for interpolation.
+     * @since 1.0
+     * @version 1.0
+     */
+    void SetInterpolator(EasingType easingType)
+    {
+        if (interpolator_) {
+            delete interpolator_;
+        }
+        interpolator_ = new Interpolator(easingType);
+    }
+
+    /**
+     * @brief Sets the interpolator using custom Bezier curve parameters.
+     *
+     * @param bezierParams The Bezier curve parameters to use for interpolation.
+     * @since 1.0
+     * @version 1.0
+     */
+    void SetInterpolator(const BezierParams& bezierParams)
+    {
+        if (interpolator_) {
+            delete interpolator_;
+        }
+        interpolator_ = new Interpolator(bezierParams);
+    }
+
+    /**
+     * @brief Sets the back easing overshoot parameter for the current interpolator.
+     *
+     * @param overshoot The overshoot value for back easing (default is 1.70158).
+     * @since 1.0
+     * @version 1.0
+     */
+    void SetBackOvershoot(float overshoot)
+    {
+        if (interpolator_) {
+            interpolator_->SetBackOvershoot(overshoot);
+        }
+    }
+
+    void SetBackEaseInterpolator(EasingType easingType, float overshoot = 1.70158f)
+    {
+        SetInterpolator(easingType);
+        SetBackOvershoot(overshoot);
+    }
+
+    /**
+     * @brief Creates a custom Bezier curve interpolator with specified control points.
+     *
+     * @param x1 First control point X coordinate (0.0 to 1.0).
+     * @param y1 First control point Y coordinate.
+     * @param x2 Second control point X coordinate (0.0 to 1.0).
+     * @param y2 Second control point Y coordinate.
+     * @since 1.0
+     * @version 1.0
+     */
+    void SetCustomBezierInterpolator(float x1, float y1, float x2, float y2)
+    {
+        BezierParams customParams(x1, y1, x2, y2);
+        SetInterpolator(customParams);
+    }
+
+    /**
+     * @brief Gets the current interpolator.
+     *
+     * @return Pointer to the current interpolator.
+     * @since 1.0
+     * @version 1.0
+     */
+    Interpolator* GetInterpolator() const
+    {
+        return interpolator_;
+
     }
 
 protected:
@@ -349,8 +427,33 @@ protected:
     bool repeat_;
     uint32_t runTime_;
     uint32_t lastRunTime_;
-    uint32_t repeatCount_;                          // 重复次数计数器
-    AnimatorEventCallbackManager eventCallbacks_;  // 事件回调管理器
+
+    Interpolator* interpolator_;
+
+    /** @brief 触发开始事件 */
+    void triggerStartEvent();
+
+    /** @brief 触发更新事件 */
+    void triggerUpdateEvent(float progress);
+
+    /** @brief 触发完成事件 */
+    void triggerStopEvent();
+
+    /** @brief 触发重复事件 */
+    void triggerRepeatEvent();
+
+private:
+
+    void resetRepeatCounter()
+    {
+        repeatCounter_ = 0;
+    }
+
+    uint32_t startDelay_ = 0;
+    int repeatCount_ = 0;
+    OHOS::RepeatMode repeatMode_ = OHOS::RepeatMode::NONE;
+    int repeatCounter_ = 0;
 };
 } // namespace OHOS
+
 #endif

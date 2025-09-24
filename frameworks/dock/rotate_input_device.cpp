@@ -14,9 +14,8 @@
  */
 
 #include "dock/rotate_input_device.h"
-#include "gfx_utils/graphic_log.h"
 #include "dock/focus_manager.h"
-
+#include "gfx_utils/graphic_log.h"
 
 #if ENABLE_ROTATE_INPUT
 namespace {
@@ -26,7 +25,7 @@ constexpr int16_t ROTATE_INPUT_THRESHOLD = 1;
 constexpr int16_t ROTATE_INPUT_THRESHOLD = 10;
 #endif
 constexpr uint8_t ROTATE_END_ZERO_COUNT = 2;
-}
+} // namespace
 
 namespace OHOS {
 RotateInputDevice::RotateInputDevice()
@@ -83,8 +82,10 @@ void RotateInputDevice::DispatchEvent(const DeviceData& data)
     }
     view->OnRotateEvent(data.rotate);
     rotateStart_ = true;
-    GRAPHIC_LOGI("RotateInputDevice dispatched rotate event, targetView Type = %{public}d,\
-        rotate value = %{public}d\n!", static_cast<uint8_t>(view->GetViewType()), data.rotate);
+    GRAPHIC_LOGI(
+        "RotateInputDevice dispatched rotate event, targetView Type = %{public}d,\
+        rotate value = %{public}d\n!",
+        static_cast<uint8_t>(view->GetViewType()), data.rotate);
 }
 } // namespace OHOS
 #endif
