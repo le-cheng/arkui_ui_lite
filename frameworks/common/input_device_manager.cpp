@@ -67,6 +67,21 @@ void InputDeviceManager::Callback()
     }
 }
 
+bool InputDeviceManager::PreCallback()
+{
+    return inputDeviceEnabled_;
+}
+
+void InputDeviceManager::SetInputDeviceEnabled(bool enable)
+{
+    inputDeviceEnabled_ = enable;
+}
+
+bool InputDeviceManager::IsInputDeviceEnabled() const
+{
+    return inputDeviceEnabled_;
+}
+
 void InputDeviceManager::Clear()
 {
     deviceList_.Clear();

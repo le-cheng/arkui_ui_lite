@@ -2,7 +2,10 @@ CONFIG -= qt
 
 TEMPLATE = lib
 
-CONFIG += c++11
+CONFIG += c++11 console
+
+QMAKE_CXXFLAGS += -w
+QMAKE_CFLAGS += -w
 
 # The following define makes your compiler emit warnings if you use
 # any Qt feature that has been marked deprecated (the exact warnings
@@ -28,7 +31,7 @@ DEFINES += QT_DEPRECATED_WARNINGS \
     "GRAPHIC_ENABLE_PATTERN_FILL_FLAG=1" \
     "GRAPHIC_ENABLE_DRAW_IMAGE_FLAG=1" \
     "GRAPHIC_ENABLE_DRAW_TEXT_FLAG=1" \
-    "DEFAULT_ANIMATION=1" 
+    "DEFAULT_ANIMATION=1"
 
 DEFINES += QT_COMPILER
 #DEFINES += ENABLE_GIFLIB
@@ -47,6 +50,8 @@ SOURCES += \
     ../../../../test/framework/src/test_ability.cpp \
     ../../../../test/framework/src/ui_test_app.cpp \
     ../../../../test/uitest/test_animator/ui_test_animator.cpp \
+    ../../../../test/uitest/test_property_animator/ui_test_property_animator.cpp \
+    ../../../../test/uitest/test_declarative_animation/ui_test_declarative_animation.cpp \
     ../../../../test/uitest/test_anti_aliasing/ui_test_anti_aliasing.cpp \
     ../../../../test/uitest/test_arc_label/ui_test_arc_label.cpp \
     ../../../../test/uitest/test_border_margin_padding/ui_test_border_margin_padding.cpp \
@@ -105,6 +110,8 @@ HEADERS += \
     ../../../../test/framework/include/ui_test.h \
     ../../../../test/framework/include/ui_test_group.h \
     ../../../../test/uitest/test_animator/ui_test_animator.h \
+    ../../../../test/uitest/test_property_animator/ui_test_property_animator.h \
+    ../../../../test/uitest/test_declarative_animation/ui_test_declarative_animation.h \
     ../../../../test/uitest/test_anti_aliasing/ui_test_anti_aliasing.h \
     ../../../../test/uitest/test_arc_label/ui_test_arc_label.h \
     ../../../../test/uitest/test_button/ui_test_button.h \
@@ -167,7 +174,7 @@ INCLUDEPATH += \
     ../../../../../../../third_party/freetype/include \
     ../../../../../../../third_party/cJSON \
     ../../../../../../../third_party/libjpeg-turbo \
-    ../../../../../../../third_party/libpng 
+    ../../../../../../../third_party/libpng
 
 if(contains(DEFINES, ENABLE_GIFLIB)){
     INCLUDEPATH += ../../../../../../../third_party/giflib

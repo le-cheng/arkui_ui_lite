@@ -105,6 +105,7 @@ if (os_level != "standard") {
       "frameworks/animator/animator_manager.cpp",
       "frameworks/animator/easing_equation.cpp",
       "frameworks/animator/interpolation.cpp",
+      "frameworks/animator/property_animator.cpp",
       "frameworks/common/graphic_startup.cpp",
       "frameworks/common/image.cpp",
       "frameworks/common/image_decode_ability.cpp",

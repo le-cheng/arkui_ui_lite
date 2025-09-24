@@ -17,6 +17,7 @@
 
 #include "graphic_config.h"
 #include "test_animator/ui_test_animator.h"
+#include "test_property_animator/ui_test_property_animator.h"
 #include "test_anti_aliasing/ui_test_anti_aliasing.h"
 #include "test_arc_label/ui_test_arc_label.h"
 #include "test_border_margin_padding/ui_test_border_margin_padding.h"
@@ -38,6 +39,7 @@
 #include "test_font/ui_test_font.h"
 #include "test_image/ui_test_image.h"
 #include "test_image_animator/ui_test_image_animator.h"
+#include "test_declarative_animation/ui_test_declarative_animation.h"
 #include "test_input_event/ui_test_input_event.h"
 #include "test_label/ui_test_label.h"
 #include "test_layout/ui_test_advanced_layout.h"
@@ -78,7 +80,6 @@
 #include "test_video/ui_test_video.h"
 #endif
 #include "test_spannable_string/ui_test_spannable_string.h"
-
 namespace OHOS {
 List<TestCaseInfo> UITestGroup::testCaseList_;
 
@@ -89,6 +90,8 @@ void UITestGroup::AddTestCase(TestCaseInfo testCaseInfo)
 
 void UITestGroup::SetUpTestCase()
 {
+    testCaseList_.PushBack(TestCaseInfo { "DeclarativeAnimation", new UITestDeclarativeAnimation() });
+    testCaseList_.PushBack(TestCaseInfo { "PropertyAnimator", new UITestPropertyAnimator() });
     testCaseList_.PushBack(TestCaseInfo { "SpannableString", new UITestSpannableString() });
     testCaseList_.PushBack(TestCaseInfo { "View zIndex", new UITestViewZIndex() });
     testCaseList_.PushBack(TestCaseInfo { "EditText", new UITestEditText() });

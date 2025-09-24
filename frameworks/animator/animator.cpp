@@ -14,19 +14,42 @@
  */
 
 #include "animator/animator.h"
+#include "animator/property_animator.h"
 
 #include "animator/animator_manager.h"
 #include "hal_tick.h"
+#include <algorithm>
+#include <iostream>
+#include <vector>
 
 namespace OHOS {
 Animator::~Animator()
 {
     AnimatorManager::GetInstance()->Remove(this);
+    if (interpolator_) {
+        delete interpolator_;
+        interpolator_ = nullptr;
+    }
 }
 
 void Animator::Start()
 {
-    SetState(START);
+    if (GetState() == START) {
+        return; // 已在运行或已暂停
+    }
+
+    // 处理开始延迟
+    if (startDelay_ > 0) {
+        SetState(STOP);
+        // SetState(DELAY);
+        // 这里应该设置一个定时器，但为简化省略 TODO
+        return;
+    } else {
+        SetState(START);
+        triggerStartEvent();
+        resetRepeatCounter();
+    }
+
     runTime_ = 0;
     lastRunTime_ = HALTick::GetInstance().GetTime();
     AnimatorManager::GetInstance()->Add(this);
@@ -35,15 +58,15 @@ void Animator::Start()
 void Animator::Stop()
 {
     SetState(STOP);
-    if (callback_ != nullptr) {
-        callback_->OnStop(*view_);
-    }
+    triggerStopEvent();
     AnimatorManager::GetInstance()->Remove(this);
 }
 
 void Animator::Pause()
 {
-    SetState(PAUSE);
+    if (GetState() == START) {
+        SetState(PAUSE);
+    }
     AnimatorManager::GetInstance()->Remove(this);
 }
 
@@ -54,23 +77,88 @@ void Animator::Resume()
     AnimatorManager::GetInstance()->Add(this);
 }
 
-void Animator::Run()
+void Animator::Update()
 {
+    if (GetState() != START) {
+        return;
+    }
+
     uint32_t elapse = HALTick::GetInstance().GetElapseTime(lastRunTime_);
     lastRunTime_ = HALTick::GetInstance().GetTime();
     runTime_ = (UINT32_MAX - elapse > runTime_) ? (runTime_ + elapse) : period_;
 
+    // 计算当前进度并触发更新事件 TODO
+    float progress = getProgress();
+    triggerUpdateEvent(progress);
+
     if (!repeat_ && (runTime_ >= period_)) {
         runTime_ = period_;
-        if (callback_ != nullptr) {
-            callback_->Callback(view_);
-        }
         Stop();
         return;
-    }
-
-    if (callback_ != nullptr) {
-        callback_->Callback(view_);
+    } else if (repeat_ && (runTime_ >= period_)) { // 处理重复逻辑
+        if (repeatCount_ > 0) {
+            repeatCounter_++;
+            if (repeatCounter_ >= repeatCount_) {
+                Stop();
+                return;
+            }
+        }
+        triggerRepeatEvent();
+        runTime_ = 0;
     }
 }
+
+float Animator::getProgress() const
+{
+    if (period_ == 0) {
+        return 1.0f;
+    }
+
+    // 计算原始进度 (0.0 到 1.0)
+    float rawProgress = static_cast<float>(runTime_) / static_cast<float>(period_);
+    rawProgress = (rawProgress > 1.0f) ? 1.0f : rawProgress;
+
+    // 反向播放时反转进度
+    // RepeatMode是REVERSE并且repeatCounter_是奇数,反转
+    if (repeatMode_ == OHOS::RepeatMode::REVERSE && repeatCounter_ % 2 == 1) {
+        rawProgress = 1.0f - rawProgress;
+    }
+
+    // 使用插值器计算缓动进度
+    if (interpolator_) {
+        return interpolator_->InterpolateNormalized(0.0f, 1.0f, rawProgress);
+    }
+
+    return rawProgress;
+}
+
+void Animator::triggerStartEvent()
+{
+    if (callback_) {
+        callback_->OnStart(*view_);
+    }
+}
+
+void Animator::triggerUpdateEvent(float progress)
+{
+    if (callback_) {
+        callback_->Callback(view_);
+        callback_->OnUpdate(*view_, progress, NULL);
+    }
+}
+
+void Animator::triggerStopEvent()
+{
+    if (callback_) {
+        callback_->OnStop(*view_);
+    }
+}
+
+void Animator::triggerRepeatEvent()
+{
+    if (callback_) {
+        callback_->OnRepeat(*view_);
+    }
+}
+
 } // namespace OHOS

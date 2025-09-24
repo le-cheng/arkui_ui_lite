@@ -55,8 +55,26 @@ public:
 
     void Callback() override;
 
+    /**
+     * @brief Called before task execution to check if input device processing should proceed.
+     * @return Returns true if input device processing is enabled, false otherwise.
+     */
+    bool PreCallback() override;
+
+    /**
+     * @brief Enable or disable input device processing globally.
+     * @param enable true to enable input device processing, false to disable.
+     */
+    void SetInputDeviceEnabled(bool enable);
+
+    /**
+     * @brief Check if input device processing is enabled.
+     * @return Returns true if input device processing is enabled, false otherwise.
+     */
+    bool IsInputDeviceEnabled() const;
+
 private:
-    InputDeviceManager() {}
+    InputDeviceManager() : inputDeviceEnabled_(true) {}
     ~InputDeviceManager() {}
 
     InputDeviceManager(const InputDeviceManager&) = delete;
@@ -67,6 +85,7 @@ private:
     static void OnViewLifeEvent();
 
     List<InputDevice*> deviceList_;
+    bool inputDeviceEnabled_;  // 全局输入设备开关
 };
 } // namespace OHOS
 #endif // GRAPHIC_LITE_INPUT_DEVICE_MANAGER_H
