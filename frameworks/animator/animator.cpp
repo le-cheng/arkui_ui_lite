@@ -17,6 +17,7 @@
 #include "animator/property_animator.h"
 
 #include "animator/animator_manager.h"
+#include "animator/animator_event_callback.h"
 #include "hal_tick.h"
 #include <algorithm>
 #include <iostream>
@@ -25,6 +26,10 @@
 namespace OHOS {
 Animator::~Animator()
 {
+    // 触发销毁事件回调
+    AnimatorState state = CreateAnimatorState();
+    eventCallbacks_.TriggerEvent(ANIMATOR_EVENT_DESTROY, view_, state);
+    
     AnimatorManager::GetInstance()->Remove(this);
     if (interpolator_) {
         delete interpolator_;
@@ -52,21 +57,30 @@ void Animator::Start()
 
     runTime_ = 0;
     lastRunTime_ = HALTick::GetInstance().GetTime();
+    
+    // 触发开始事件回调
+    AnimatorState state = CreateAnimatorState();
+    eventCallbacks_.TriggerEvent(ANIMATOR_EVENT_START, view_, state);
+    
     AnimatorManager::GetInstance()->Add(this);
 }
 
 void Animator::Stop()
 {
     SetState(STOP);
+
     triggerStopEvent();
+
     AnimatorManager::GetInstance()->Remove(this);
 }
 
 void Animator::Pause()
 {
+
     if (GetState() == START) {
         SetState(PAUSE);
     }
+
     AnimatorManager::GetInstance()->Remove(this);
 }
 
@@ -74,6 +88,11 @@ void Animator::Resume()
 {
     SetState(START);
     lastRunTime_ = HALTick::GetInstance().GetTime();
+    
+    // 触发恢复事件回调
+    AnimatorState state = CreateAnimatorState();
+    eventCallbacks_.TriggerEvent(ANIMATOR_EVENT_RESUME, view_, state);
+    
     AnimatorManager::GetInstance()->Add(this);
 }
 
@@ -85,6 +104,7 @@ void Animator::Update()
 
     uint32_t elapse = HALTick::GetInstance().GetElapseTime(lastRunTime_);
     lastRunTime_ = HALTick::GetInstance().GetTime();
+    uint32_t oldRunTime = runTime_;
     runTime_ = (UINT32_MAX - elapse > runTime_) ? (runTime_ + elapse) : period_;
 
     // 计算当前进度并触发更新事件 TODO
@@ -93,6 +113,7 @@ void Animator::Update()
 
     if (!repeat_ && (runTime_ >= period_)) {
         runTime_ = period_;
+
         Stop();
         return;
     } else if (repeat_ && (runTime_ >= period_)) { // 处理重复逻辑
@@ -128,6 +149,20 @@ float Animator::getProgress() const
     if (interpolator_) {
         return interpolator_->InterpolateNormalized(0.0f, 1.0f, rawProgress);
     }
+    
+    // 处理重复动画
+    if (repeat_ && cycleCompleted) {
+        repeatCount_++;
+        runTime_ = runTime_ - period_; // 重置运行时间，保留超出部分
+        
+        // 触发重复事件回调
+        AnimatorState state = CreateAnimatorState();
+        eventCallbacks_.TriggerEvent(ANIMATOR_EVENT_REPEAT, view_, state);
+    }
+    
+    // 触发更新事件回调
+    AnimatorState state = CreateAnimatorState();
+    eventCallbacks_.TriggerEvent(ANIMATOR_EVENT_UPDATE, view_, state);
 
     return rawProgress;
 }

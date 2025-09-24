@@ -1,9 +1,11 @@
 
+
 #ifndef GRAPHIC_LITE_PROPERTY_ANIMATOR_H
 #define GRAPHIC_LITE_PROPERTY_ANIMATOR_H
 
 #include "animator.h"
 #include <algorithm>
+
 
 namespace OHOS {
 
@@ -65,6 +67,7 @@ private:
  *
  * 使用 Animator::ofProperty 工厂方法创建，不应直接实例化
  */
+
 class PropertyAnimator : public Animator, public AnimatorCallback {
 public:
     /**
@@ -155,9 +158,11 @@ private:
     /** @brief 当前动画值 */
     float currentValue_;
 
+
 };
 
 } // namespace OHOS
 
 #endif // GRAPHIC_LITE_PROPERTY_ANIMATOR_H
        /** @} */
+

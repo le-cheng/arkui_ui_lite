@@ -14,6 +14,7 @@
  */
 
 #include "animator/property_animator.h"
+
 #include "gfx_utils/graphic_math.h"
 #include <cstdio>
 #include <type_traits>
@@ -181,3 +182,4 @@ float PropertyAnimator::interpolateValue(const float& start, const float& end, f
 // PropertyAnimator现在是具体的float类型类，不再需要模板实例化
 
 } // namespace OHOS
+

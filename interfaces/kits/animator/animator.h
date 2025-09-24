@@ -35,6 +35,8 @@
 #ifndef GRAPHIC_LITE_ANIMATOR_H
 #define GRAPHIC_LITE_ANIMATOR_H
 
+#include "animator/easing_equation.h"
+#include "animator/animator_event_callback.h"
 #include "components/ui_view.h"
 #include "Interpolator.h"
 #include "animation_config.h"
@@ -129,6 +131,7 @@ public:
     Animator(AnimatorCallback* callback, UIView* view, uint32_t time, bool repeat)
         : callback_(callback), view_(view), state_(STOP), period_(time), repeat_(repeat),
         runTime_(0), lastRunTime_(0), interpolator_(new Interpolator()) {}
+
 
     /**
      * @brief A destructor used to delete the <b>Animator</b> instance.
@@ -319,6 +322,7 @@ public:
         return repeat_;
     }
 
+
     void Update();
 
     /**
@@ -412,6 +416,7 @@ public:
     Interpolator* GetInterpolator() const
     {
         return interpolator_;
+
     }
 
 protected:
@@ -422,6 +427,7 @@ protected:
     bool repeat_;
     uint32_t runTime_;
     uint32_t lastRunTime_;
+
     Interpolator* interpolator_;
 
     /** @brief 触发开始事件 */
@@ -447,7 +453,6 @@ private:
     int repeatCount_ = 0;
     OHOS::RepeatMode repeatMode_ = OHOS::RepeatMode::NONE;
     int repeatCounter_ = 0;
-
 };
 } // namespace OHOS
 
